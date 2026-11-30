@@ -15,7 +15,7 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks: {
-          'proxy-shell': ['@titaniumnetwork-dev/ultraviolet', '@mercuryworkshop/epoxy-tls', '@mercuryworkshop/bare-mux', '@mercuryworkshop/wisp-js', '@mercuryworkshop/libcurl.js'],
+          'proxy-shell': ['@titaniumnetwork-dev/ultraviolet', '@mercuryworkshop/epoxy-tls', '@mercuryworkshop/bare-mux', '@mercuryworkshop/wisp-js', '@mercuryworkshop/libcurl-transport'],
           'vendor': ['react', 'react-dom', 'react-router-dom', 'zustand', '@tanstack/react-query', '@supabase/supabase-js'],
         },
       },
@@ -24,5 +24,8 @@ export default defineConfig({
   server: {
     port: 5173,
     host: true,
+  },
+  optimizeDeps: {
+    exclude: ['@titaniumnetwork-dev/ultraviolet'],
   },
 })
