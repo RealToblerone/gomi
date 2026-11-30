@@ -1,0 +1,126 @@
+lockfileVersion: '9.0'
+
+settings:
+  autoInstallPeers: true
+  excludeLinksFromLockfile: false
+
+importers:
+
+  .:
+    devDependencies:
+      prettier:
+        specifier: ^3.3.0
+        version: 3.3.3
+      turbo:
+        specifier: ^2.0.0
+        version: 2.0.14
+      typescript:
+        specifier: ^5.5.0
+        version: 5.5.4
+
+  web:
+    dependencies:
+      "@mercuryworkshop/bare-mux":
+        specifier: ^2.1.9
+        version: 2.1.9
+      "@mercuryworkshop/epoxy-tls":
+        specifier: ^2.1.20-1
+        version: 2.1.20-1
+      "@mercuryworkshop/libcurl-transport":
+        specifier: ^2.0.6
+        version: 2.0.6
+      "@mercuryworkshop/wisp-js":
+        specifier: ^2.1.20-1
+        version: 2.1.20-1
+      "@supabase/supabase-js":
+        specifier: ^2.45.0
+        version: 2.45.4
+      "@tanstack/react-query":
+        specifier: ^5.50.0
+        version: 5.51.1
+      "@titaniumnetwork-dev/ultraviolet":
+        specifier: ^1.0.0
+        version: 1.0.0
+      argon2:
+        specifier: ^0.41.0
+        version: 0.41.1
+      idb:
+        specifier: ^8.0.0
+        version: 8.0.0
+      react:
+        specifier: ^18.3.0
+        version: 18.3.1
+      react-dom:
+        specifier: ^18.3.0
+        version: 18.3.1
+      react-router-dom:
+        specifier: ^6.25.0
+        version: 6.25.1
+      zustand:
+        specifier: ^4.5.0
+        version: 4.5.4
+    devDependencies:
+      "@types/node":
+        specifier: ^20.14.0
+        version: 20.14.14
+      "@types/react":
+        specifier: ^18.3.0
+        version: 18.3.3
+      "@types/react-dom":
+        specifier: ^18.3.0
+        version: 18.3.0
+      "@vitejs/plugin-react":
+        specifier: ^4.3.0
+        version: 4.3.1
+      autoprefixer:
+        specifier: ^10.4.0
+        version: 10.4.19
+      eslint:
+        specifier: ^8.57.0
+        version: 8.57.0
+      eslint-plugin-react-hooks:
+        specifier: ^4.6.0
+        version: 4.6.2
+      eslint-plugin-react-refresh:
+        specifier: ^0.4.0
+        version: 0.4.9
+      postcss:
+        specifier: ^8.4.0
+        version: 8.4.40
+      tailwindcss:
+        specifier: ^3.4.0
+        version: 3.4.7
+      typescript:
+        specifier: ^5.5.0
+        version: 5.5.4
+      vite:
+        specifier: ^5.4.0
+        version: 5.4.1
+      vitest:
+        specifier: ^2.0.0
+        version: 2.0.5
+
+  server:
+    dependencies:
+      "@mercuryworkshop/epoxy-tls":
+        specifier: ^2.1.20-1
+        version: 2.1.20-1
+      "@mercuryworkshop/wisp-js":
+        specifier: ^2.1.20-1
+        version: 2.1.20-1
+      fastify:
+        specifier: ^4.28.0
+        version: 4.28.1
+    devDependencies:
+      "@types/node":
+        specifier: ^20.14.0
+        version: 20.14.14
+      tsx:
+        specifier: ^4.16.0
+        version: 4.16.5
+      typescript:
+        specifier: ^5.5.0
+        version: 5.5.4
+      vitest:
+        specifier: ^2.0.0
+        version: 2.0.5
