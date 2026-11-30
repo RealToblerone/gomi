@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { useGamesStore } from '../../stores/gamesStore'
 import { useUIStore } from '../../stores/uiStore'
-import { Button } from '../ui/Button'
 import { Input } from '../ui/Input'
 
 const commands = [
@@ -30,24 +29,24 @@ function fuzzyMatch(query: string, text: string): boolean {
 }
 
 export function CommandPalette() {
-  const { isOpen, close } = useUIStore()
+  const { commandPaletteOpen, closeCommandPalette } = useUIStore()
   const { games } = useGamesStore()
   const [query, setQuery] = useState('')
   const [selectedIndex, setSelectedIndex] = useState(0)
   const inputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
-    if (isOpen) {
+    if (commandPaletteOpen) {
       inputRef.current?.focus()
       setQuery('')
       setSelectedIndex(0)
     }
-  }, [isOpen])
+  }, [commandPaletteOpen])
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (!isOpen) return
-      if (e.key === 'Escape') close()
+      if (!commandPaletteOpen) return
+      if (e.key === 'Escape') closeCommandPalette()
       if (e.key === 'ArrowDown') {
         e.preventDefault()
         setSelectedIndex(i => Math.min(i + 1, filtered.length - 1))
@@ -63,7 +62,7 @@ export function CommandPalette() {
     }
     document.addEventListener('keydown', handleKeyDown)
     return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [isOpen, selectedIndex])
+  }, [commandPaletteOpen, selectedIndex])
 
   const allItems = [
     ...commands,
@@ -82,14 +81,14 @@ export function CommandPalette() {
     } else {
       window.location.hash = `/${item.id}`
     }
-    close()
+    closeCommandPalette()
   }
 
-  if (!isOpen) return null
+  if (!commandPaletteOpen) return null
 
   return (
     <div className="fixed inset-0 z-[100] flex items-start justify-center pt-20 animate-in fade-in duration-[120ms]">
-      <div className="absolute inset-0 bg-black/50" onClick={close} />
+      <div className="absolute inset-0 bg-black/50" onClick={closeCommandPalette} />
       <div className="relative w-full max-w-2xl bg-[var(--color-bg-elevated)] border border-[var(--color-border)] rounded-[var(--radius-lg)] shadow-[var(--elevation-3)] overflow-hidden animate-in slide-in-from-top duration-[180ms]">
         <div className="p-3 border-b border-[var(--color-border)]">
           <Input

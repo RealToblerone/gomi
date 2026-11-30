@@ -1,5 +1,4 @@
 import { Card, CardContent, CardHeader } from '../components/ui/Card'
-import { Skeleton } from '../components/ui/Skeleton'
 
 export function Diag() {
   const hardeningChecks = [
@@ -27,6 +26,9 @@ export function Diag() {
     { name: 'Captive portal detection', status: 'pass' },
   ]
 
+  const passStyle = 'bg-[var(--color-success)]/20 text-[var(--color-success)]'
+  const dangerStyle = 'bg-[var(--color-danger)]/20 text-[var(--color-danger)]'
+
   return (
     <div className="p-6 max-w-4xl mx-auto space-y-6">
       <h1 className="text-2xl font-bold">Diagnostics</h1>
@@ -47,7 +49,7 @@ export function Diag() {
           {hardeningChecks.map(check => (
             <div key={check.name} className="flex items-center justify-between py-1 border-b border-[var(--color-border)] last:border-0">
               <span className="text-sm">{check.name}</span>
-              <span className={`text-xs px-2 py-0.5 rounded ${check.status === 'pass' ? 'bg-[var(--color-success)]/20 text-[var(--color-success)]' : 'bg-[var(--color-danger)]/20 text-[var(--color-danger)]'`}>
+              <span className={'text-xs px-2 py-0.5 rounded ' + (check.status === 'pass' ? passStyle : dangerStyle)}>
                 {check.status.toUpperCase()}
               </span>
             </div>

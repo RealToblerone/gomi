@@ -16,7 +16,6 @@ export function Login() {
       setError('Display name and 4-digit PIN required')
       return
     }
-    // In production: sign up with Supabase
     navigate('/')
   }
 

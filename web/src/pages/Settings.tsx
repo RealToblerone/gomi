@@ -3,9 +3,7 @@ import { Card, CardContent, CardHeader } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
 
 export function Settings() {
-  const { isMobile } = useUIStore()
-  const [theme, setTheme] = useUIStore()
-
+  useUIStore() // for theme access
   return (
     <div className="p-6 max-w-2xl mx-auto space-y-6">
       <h1 className="text-2xl font-bold">Settings</h1>
@@ -21,7 +19,7 @@ export function Settings() {
               {['dark', 'light'].map(t => (
                 <Button
                   key={t}
-                  variant={theme === t ? 'primary' : 'secondary'}
+                  variant={document.documentElement.dataset.theme === t ? 'primary' : 'secondary'}
                   size="sm"
                   onClick={() => document.documentElement.dataset.theme = t}
                 >

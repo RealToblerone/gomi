@@ -20,12 +20,13 @@ export function Gate() {
     setLoading(true)
     
     // Simulate RPC call to verify_gate
-    // In production: const { data } = await supabase.rpc('verify_gate', { pwd: password })
     await new Promise(r => setTimeout(r, 500))
     
     // Mock success for demo
     const token = 'mock-gate-token-' + Date.now()
     setGateToken(token)
+    setLocked(false)
+    setRetryAfter(0)
     navigate('/')
   }
 

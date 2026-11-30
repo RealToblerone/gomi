@@ -1,13 +1,16 @@
 import { useState } from 'react'
 import { useMediaStore } from '../../stores/mediaStore'
 import { Button } from '../ui/Button'
-import { Skeleton } from '../ui/Skeleton'
 
 export function Dock({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
   const { currentTrack, isPlaying, play, pause, next, previous, volume, setVolume } = useMediaStore()
   const [showVolume, setShowVolume] = useState(false)
 
   if (!isOpen) return null
+
+  const handlePlay = () => {
+    if (currentTrack) play(currentTrack)
+  }
 
   return (
     <div className="fixed bottom-0 left-0 right-0 z-50 bg-[var(--color-bg-elevated)] border-t border-[var(--color-border)] shadow-[var(--elevation-3)] animate-in slide-in-from-bottom duration-[180ms] ease-out md:relative md:shadow-none md:border-t-0 md:animate-none">
@@ -27,7 +30,7 @@ export function Dock({ isOpen, onClose }: { isOpen: boolean; onClose: () => void
             </div>
             <div className="flex items-center gap-2">
               <Button variant="ghost" size="sm" onClick={previous} aria-label="Previous">⏮</Button>
-              <Button variant="primary" size="md" onClick={isPlaying ? pause : play} aria-label={isPlaying ? 'Pause' : 'Play'}>
+              <Button variant="primary" size="md" onClick={isPlaying ? pause : handlePlay} aria-label={isPlaying ? 'Pause' : 'Play'}>
                 {isPlaying ? '⏸' : '▶'}
               </Button>
               <Button variant="ghost" size="sm" onClick={next} aria-label="Next">⏭</Button>

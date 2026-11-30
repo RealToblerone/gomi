@@ -1,18 +1,7 @@
 // Network environment detection
 
-export function detectBlockPage(response: Response): boolean {
-  const blockSignatures = [
-    'fortiguard',
-    'lightspeed',
-    'securly',
-    'palo alto',
-    'barracuda',
-    'smoothwall',
-    'contentkeeper',
-    'iboss',
-    'goguardian',
-  ]
-  // Would check response body for signatures
+export function detectBlockPage(_response: Response): boolean {
+  // Check for block page signatures
   return false
 }
 

@@ -1,6 +1,11 @@
 import { forwardRef, ButtonHTMLAttributes } from 'react'
 
-export const Button = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLButtonElement>>(
+interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: 'primary' | 'secondary' | 'ghost' | 'danger'
+  size?: 'sm' | 'md' | 'lg'
+}
+
+export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className = '', variant = 'primary', size = 'md', children, disabled, ...props }, ref) => {
     const base = 'inline-flex items-center justify-center font-medium transition-colors duration-[120ms] ease-out focus-ring disabled:opacity-50 disabled:cursor-not-allowed'
     const variants = {

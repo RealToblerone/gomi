@@ -1,6 +1,5 @@
 import { useGamesStore } from '../stores/gamesStore'
 import { Card, CardContent } from '../components/ui/Card'
-import { Skeleton } from '../components/ui/Skeleton'
 import { Button } from '../components/ui/Button'
 
 export function Arcade() {

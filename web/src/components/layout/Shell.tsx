@@ -5,7 +5,7 @@ import { AddressBar } from './AddressBar'
 import { useUIStore } from '../../stores/uiStore'
 
 export function Shell() {
-  const { isMobile, dockOpen, railOpen, toggleDock, toggleRail } = useUIStore()
+  const { dockOpen, railOpen, toggleDock, toggleRail } = useUIStore()
   
   return (
     <div className="flex h-screen overflow-hidden bg-[var(--color-bg)]">

@@ -4,8 +4,7 @@ import { Card, CardContent } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
 
 export function Landing() {
-  const { openCommandPalette } = useUIStore()
-
+  useUIStore() // for theme access
   return (
     <div className="flex h-full items-center justify-center p-8">
       <div className="max-w-2xl w-full text-center">

@@ -1,5 +1,4 @@
 import { Card, CardContent } from '../components/ui/Card'
-import { Skeleton } from '../components/ui/Skeleton'
 
 export function Movies() {
   return (

@@ -16,16 +16,16 @@ import { SelfTest } from './pages/SelfTest'
 import { Gate } from './pages/Gate'
 import { Login } from './pages/Login'
 import { Portal } from './pages/Portal'
-import { useGateStore } from './stores/authStore'
+import { useAuthStore } from './stores/authStore'
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
-  const { isUnlocked } = useGateStore()
+  const { isUnlocked } = useAuthStore()
   if (!isUnlocked) return <Navigate to="/gate" replace />
   return <>{children}</>
 }
 
 function AdminRoute({ children }: { children: React.ReactNode }) {
-  const { isAdminUnlocked } = useGateStore()
+  const { isAdminUnlocked } = useAuthStore()
   if (!isAdminUnlocked) return <Navigate to="/gate" replace />
   return <>{children}</>
 }

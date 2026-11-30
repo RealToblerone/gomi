@@ -1,6 +1,6 @@
 import { useParams } from 'react-router-dom'
-import { useGamesStore, useSavesStore } from '../stores/gamesStore'
-import { Card, CardContent, CardHeader } from '../components/ui/Card'
+import { useGamesStore } from '../stores/gamesStore'
+import { Card, CardContent } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
 
 export function GameDetail() {
