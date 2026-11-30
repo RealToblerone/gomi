@@ -22,7 +22,7 @@ jobs:
         with:
           node-version: 20
           cache: 'pnpm'
-      - run: pnpm install --frozen-lockfile
+      - run: pnpm install
       - run: pnpm --filter @gomi/web build
       - uses: actions/upload-pages-artifact@v3
         with:
