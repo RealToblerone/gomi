@@ -1,0 +1,5 @@
+export { Shell } from './Shell'
+export { Dock } from './Dock'
+export { Rail } from './Rail'
+export { AddressBar } from './AddressBar'
+export { CommandPalette } from './CommandPalette'

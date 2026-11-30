@@ -1,0 +1,41 @@
+{
+  admin off
+  auto_https disable_redirects
+}
+
+# Main frontend (GitHub Pages / Cloudflare Pages / Netlify)
+# These are handled by their respective platforms
+
+# Wisp WebSocket server
+wisp.gomi.example.com {
+  reverse_proxy localhost:3000 {
+    transport http {
+      # HTTP/3 support via Caddy's experimental HTTP/3
+    }
+  }
+  
+  encode zstd gzip
+  
+  header {
+    Strict-Transport-Security "max-age=31536000"
+    X-Content-Type-Options "nosniff"
+    X-Frame-Options "DENY"
+    Referrer-Policy "strict-origin-when-cross-origin"
+  }
+  
+  # WebSocket support
+  @websocket {
+    header Connection *Upgrade*
+    header Upgrade websocket
+  }
+  reverse_proxy @websocket localhost:3000 {
+    transport http {
+      # WebSocket passthrough
+    }
+  }
+}
+
+# Health endpoint
+wisp.gomi.example.com/health {
+  reverse_proxy localhost:3000
+}

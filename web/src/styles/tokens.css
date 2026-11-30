@@ -1,0 +1,57 @@
+:root {
+  /* Color */
+  --color-bg: #0B0B0C;
+  --color-bg-elevated: #121213;
+  --color-bg-overlay: #1A1A1B;
+  --color-fg: #EDEDEF;
+  --color-fg-muted: #8E8E90;
+  --color-accent: #7CE3A1;
+  --color-accent-hover: #9FF5B8;
+  --color-border: #2A2A2C;
+  --color-focus: #7CE3A1;
+  --color-danger: #FF6B6B;
+  --color-warning: #FFD166;
+  --color-success: #7CE3A1;
+
+  /* Space (4px grid) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  /* Type (6-step scale) */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+
+  /* Radius (2 levels) */
+  --radius-sm: 4px;
+  --radius-lg: 8px;
+
+  /* Elevation (3 levels) */
+  --elevation-1: 0 1px 2px rgba(0,0,0,0.3);
+  --elevation-2: 0 4px 8px rgba(0,0,0,0.4);
+  --elevation-3: 0 8px 24px rgba(0,0,0,0.5);
+
+  /* Motion */
+  --motion-fast: 120ms ease-out;
+  --motion-normal: 180ms ease-out;
+  --motion-slow: 240ms ease-out;
+}
+
+[data-theme="light"] {
+  --color-bg: #F8F8F9;
+  --color-bg-elevated: #FFFFFF;
+  --color-bg-overlay: #EEEEEF;
+  --color-fg: #1A1A1B;
+  --color-fg-muted: #6E6E70;
+  --color-border: #E0E0E2;
+}

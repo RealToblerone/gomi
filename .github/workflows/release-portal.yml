@@ -1,0 +1,30 @@
+name: Build Portal Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build-portal:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'pnpm'
+      - run: pnpm install --frozen-lockfile
+      - name: Build portal.html
+        run: |
+          cd web
+          # Build with Vite plugin for single-file portal
+          pnpm build --mode portal
+      - name: Create Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: web/dist/portal.html
+          generate_release_notes: true
