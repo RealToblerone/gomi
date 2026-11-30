@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { supabase } from '../lib/supabase'
 import { Card, CardContent, CardHeader } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
 import { Input } from '../components/ui/Input'
@@ -9,6 +10,7 @@ export function Login() {
   const [displayName, setDisplayName] = useState('')
   const [pin, setPin] = useState('')
   const [error, setError] = useState('')
+  const [loading, setLoading] = useState(false)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -16,7 +18,32 @@ export function Login() {
       setError('Display name and 4-digit PIN required')
       return
     }
-    navigate('/')
+    setError('')
+    setLoading(true)
+    
+    try {
+      // Sign up with Supabase (email = display_name + pin for simplicity)
+      const email = `${displayName.toLowerCase().replace(/\s+/g, '')}@gomi.local`
+      const password = pin
+      
+      const { data, error: signUpError } = await supabase.auth.signUp({
+        email,
+        password,
+        options: { data: { display_name: displayName } }
+      })
+      
+      if (signUpError) throw signUpError
+      
+      // Profile created by trigger, now update display_name if needed
+      if (data.user) {
+        await supabase.from('profiles').update({ display_name: displayName }).eq('id', data.user.id)
+      }
+      
+      navigate('/')
+    } catch (err: any) {
+      setError(err.message || 'Sign up failed')
+      setLoading(false)
+    }
   }
 
   return (
@@ -34,6 +61,7 @@ export function Login() {
               label="Display Name"
               placeholder="Your name"
               error={error}
+              disabled={loading}
             />
             <Input
               type="password"
@@ -43,8 +71,11 @@ export function Login() {
               placeholder="••••"
               maxLength={4}
               error={error}
+              disabled={loading}
             />
-            <Button type="submit" className="w-full" size="lg">Create</Button>
+            <Button type="submit" className="w-full" disabled={loading} size="lg">
+              {loading ? 'Creating...' : 'Create'}
+            </Button>
           </form>
           <Button variant="ghost" className="w-full" onClick={() => navigate('/')}>
             Skip for now

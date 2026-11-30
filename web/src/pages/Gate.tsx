@@ -1,33 +1,62 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuthStore } from '../stores/authStore'
+import { supabase } from '../lib/supabase'
 import { Card, CardContent, CardHeader } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
 import { Input } from '../components/ui/Input'
 
 export function Gate() {
   const navigate = useNavigate()
-  const { setGateToken } = useAuthStore()
+  const { setGateToken, setAdminUnlocked } = useAuthStore()
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [locked, setLocked] = useState(false)
   const [retryAfter, setRetryAfter] = useState(0)
   const [loading, setLoading] = useState(false)
+  const [isAdmin, setIsAdmin] = useState(false)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError('')
     setLoading(true)
     
-    // Simulate RPC call to verify_gate
-    await new Promise(r => setTimeout(r, 500))
-    
-    // Mock success for demo
-    const token = 'mock-gate-token-' + Date.now()
-    setGateToken(token)
-    setLocked(false)
-    setRetryAfter(0)
-    navigate('/')
+    try {
+      const { data, error: rpcError } = await supabase.rpc('verify_gate', { pwd: password })
+      
+      if (rpcError) throw rpcError
+      if (!data?.ok) {
+        if (data?.locked) {
+          setLocked(true)
+          setRetryAfter(data.retry_after || 600)
+          startCountdown(data.retry_after || 600)
+        } else {
+          setError(data?.attempts ? `Wrong password (${data.attempts}/5 attempts)` : 'Wrong password')
+        }
+        setLoading(false)
+        return
+      }
+      
+      setGateToken(data.token)
+      if (isAdmin) setAdminUnlocked(true)
+      navigate('/')
+    } catch (err) {
+      setError('Connection error. Check Supabase config.')
+      setLoading(false)
+    }
+  }
+
+  const startCountdown = (_seconds: number) => {
+    const interval = setInterval(() => {
+      setRetryAfter(s => {
+        if (s <= 1) {
+          clearInterval(interval)
+          setLocked(false)
+          return 0
+        }
+        return s - 1
+      })
+    }, 1000)
   }
 
   return (
@@ -41,6 +70,7 @@ export function Gate() {
           </svg>
           <h2 className="text-xl font-bold">Gomi</h2>
           <p className="text-sm text-[var(--color-fg-muted)]">down the chute</p>
+          {isAdmin && <span className="text-xs text-[var(--color-warning)] mt-1 inline-block">Admin Mode</span>}
         </CardHeader>
         <CardContent className="space-y-4">
           {locked && (
@@ -53,19 +83,26 @@ export function Gate() {
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              label="Shared Password"
-              placeholder="Enter password"
+              label={isAdmin ? 'Admin Password' : 'Shared Password'}
+              placeholder={isAdmin ? 'Admin password' : 'Enter password'}
               error={error}
               disabled={locked || loading}
               autoFocus
             />
-            <Button type="submit" className="w-full" disabled={locked || loading} size="lg">
-              {loading ? 'Verifying...' : 'Unlock'}
-            </Button>
+            <div className="flex gap-2">
+              <Button type="submit" className="flex-1" disabled={locked || loading} size="lg">
+                {loading ? 'Verifying...' : (isAdmin ? 'Unlock Admin' : 'Unlock')}
+              </Button>
+              <Button type="button" variant="ghost" onClick={() => setIsAdmin(!isAdmin)} size="lg">
+                {isAdmin ? 'User Gate' : 'Admin'}
+              </Button>
+            </div>
           </form>
-          <p className="text-xs text-center text-[var(--color-fg-muted)]">
-            Ask the admin for the shared password. Admin panel at <code className="text-[var(--color-accent)]">/gomi-admin</code>
-          </p>
+          {!isAdmin && (
+            <p className="text-xs text-center text-[var(--color-fg-muted)]">
+              Ask the admin for the shared password. Admin panel at <code className="text-[var(--color-accent)]">/gomi-admin</code>
+            </p>
+          )}
         </CardContent>
       </Card>
     </div>
