@@ -9,8 +9,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@mercuryworkshop/wisp-js": "^1.0.0",
-    "@mercuryworkshop/epoxy-tls": "^1.0.0",
+    "@mercuryworkshop/wisp-js": "^0.5.4",
+    "@mercuryworkshop/epoxy-tls": "^0.5.4",
     "fastify": "^4.28.0"
   },
   "devDependencies": {
