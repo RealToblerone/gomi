@@ -18,7 +18,8 @@
     "baseUrl": ".",
     "paths": {
       "@/*": ["src/*"]
-    }
+    },
+    "types": ["vite/client", "@tanstack/react-query"]
   },
   "include": ["src"],
   "references": [{ "path": "./tsconfig.node.json" }]

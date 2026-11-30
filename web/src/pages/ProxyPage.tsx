@@ -1,19 +1,25 @@
+import { useState } from 'react'
 import { useEffect, useRef } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useProxyStore } from '../stores/proxyStore'
 import { Card, CardContent } from '../components/ui/Card'
 import { Button } from '../components/ui/Button'
+import { Select } from '../components/ui/Select'
 
 export function ProxyPage() {
   const [searchParams] = useSearchParams()
-  const { mode, navigate, isLoading } = useProxyStore()
+  const { mode, setMode, navigate, isLoading, currentRung, transportName, initProxy } = useProxyStore()
   const iframeRef = useRef<HTMLIFrameElement>(null)
+  const [rung, setRung] = useState(currentRung)
+
+  useEffect(() => {
+    initProxy()
+  }, [])
 
   useEffect(() => {
     const url = searchParams.get('url')
     if (url && iframeRef.current) {
-      const encoded = encodeURIComponent(url)
-      iframeRef.current.src = `/uv/service.html${encoded}`
+      iframeRef.current.src = url
     }
   }, [searchParams])
 
@@ -24,10 +30,18 @@ export function ProxyPage() {
     if (url) navigate(url)
   }
 
+  const handleRungChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const client = require('../lib/proxy-client').getProxyClient()
+    client.setRung(parseInt(e.target.value))
+    setRung(parseInt(e.target.value))
+  }
+
+  const rungNames = ['Epoxy/Wisp', 'Bare/Wisp', 'Bare/HTTP2', 'Direct']
+
   return (
     <div className="h-full flex flex-col">
       <form onSubmit={handleNavigate} className="p-4 border-b border-[var(--color-border)] bg-[var(--color-bg-elevated)]">
-        <div className="flex gap-2 max-w-screen-2xl mx-auto">
+        <div className="flex gap-2 max-w-screen-2xl mx-auto mb-3">
           <input
             type="url"
             name="url"
@@ -43,9 +57,19 @@ export function ProxyPage() {
             Home
           </Button>
         </div>
-        <p className="text-xs text-[var(--color-fg-muted)] mt-2">
-          Mode: {mode === 'proxy' ? '🔒 Proxy (UV rewrite)' : mode === 'passthrough' ? '⚡ Passthrough (no rewrite)' : '🔗 Direct'}
-        </p>
+        <div className="flex items-center gap-4 max-w-screen-2xl mx-auto text-sm">
+          <span>Mode: {mode === 'proxy' ? '🔒 Proxy' : mode === 'passthrough' ? '⚡ Passthrough' : '🔗 Direct'}</span>
+          <span>Transport: {transportName}</span>
+          <select
+            value={rung}
+            onChange={handleRungChange}
+            className="px-2 py-1 bg-[var(--color-bg)] border border-[var(--color-border)] rounded-[var(--radius-sm)] text-[var(--color-fg)] focus-ring"
+          >
+            {rungNames.map((name, i) => (
+              <option key={i} value={i}>{name}</option>
+            ))}
+          </select>
+        </div>
       </form>
       <div className="flex-1 relative">
         <iframe
