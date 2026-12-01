@@ -11292,10 +11292,10 @@ window._libcurlReady = true;
             // First entry is primary; on load failure, automatically rotates to next.
             // Users can override via Settings → Worker Pool; saved to localStorage.
             const WORKER_PROXY_POOL_DEFAULTS = [
-                // 🔧 REPLACE WITH YOUR ACTUAL WORKER URLS AFTER DEPLOY:
-                'https://gomi-proxy-1.YOUR_SUBDOMAIN.workers.dev',
-                'https://gomi-proxy-2.YOUR_SUBDOMAIN.workers.dev',
-                'https://gomi-proxy-3.YOUR_SUBDOMAIN.workers.dev',
+                // BAKED-IN: Deployed worker URLs (auto-fallback pool)
+                'https://gomi-proxy-1.gomi556.workers.dev',
+                'https://gomi-proxy-2.gomi556.workers.dev',
+                'https://gomi-proxy-3.gomi556.workers.dev',
             ];
             const WORKER_PROXY_POOL = (function () {
                 try {
