@@ -11283,19 +11283,22 @@ window._libcurlReady = true;
                 try { return ls.getItem('gust:worker-proxy:v1') || ''; } catch { return ''; }
             })();
 
-            // Worker-proxy pool for automatic fallback — add your deployed worker URLs here
+            // Worker-proxy pool for automatic fallback — BAKED-IN DEFAULTS + user override
             // First entry is primary; on load failure, automatically rotates to next.
+            // Users can override via Settings → Worker Pool; saved to localStorage.
+            const WORKER_PROXY_POOL_DEFAULTS = [
+                // 🔧 REPLACE WITH YOUR ACTUAL WORKER URLS AFTER DEPLOY:
+                'https://gomi-proxy-1.YOUR_SUBDOMAIN.workers.dev',
+                'https://gomi-proxy-2.YOUR_SUBDOMAIN.workers.dev',
+                'https://gomi-proxy-3.YOUR_SUBDOMAIN.workers.dev',
+            ];
             const WORKER_PROXY_POOL = (function () {
                 try {
                     const saved = ls.getItem('gust:worker-proxy-pool:v1');
                     if (saved) return JSON.parse(saved);
                 } catch {}
-                return [
-                    // REPLACE THESE WITH YOUR DEPLOYED WORKER URLS:
-                    // 'https://gomi-proxy-1.your-subdomain.workers.dev',
-                    // 'https://gomi-proxy-2.your-subdomain.workers.dev',
-                    // 'https://gomi-proxy-3.your-subdomain.workers.dev',
-                ];
+                // Filter out placeholder URLs (not yet configured)
+                return WORKER_PROXY_POOL_DEFAULTS.filter(u => !u.includes('YOUR_SUBDOMAIN'));
             })();
             let _workerProxyIndex = 0;
             function getCurrentWorkerProxyUrl() {
@@ -23538,6 +23541,22 @@ _VIEWER_DL_JS +
                         renderWorkerProxyPoolList();
                         showStatusMsg(workerProxyStatus, "Pool cleared", "ok");
                     };
+                }
+                // Reset to baked-in defaults
+                const workerProxyPoolReset = document.createElement('button');
+                workerProxyPoolReset.className = 'settings-btn';
+                workerProxyPoolReset.style.marginTop = '8px';
+                workerProxyPoolReset.innerHTML = '<i class="fas fa-undo"></i> Reset to Baked-in Defaults';
+                workerProxyPoolReset.onclick = () => {
+                    WORKER_PROXY_POOL.length = 0;
+                    WORKER_PROXY_POOL.push(...WORKER_PROXY_POOL_DEFAULTS.filter(u => !u.includes('YOUR_SUBDOMAIN')));
+                    saveWorkerProxyPool(WORKER_PROXY_POOL);
+                    _workerProxyIndex = 0;
+                    renderWorkerProxyPoolList();
+                    showStatusMsg(workerProxyStatus, `Reset to defaults (${WORKER_PROXY_POOL.length} workers)`, "ok");
+                };
+                if (workerProxyPoolList && workerProxyPoolList.parentNode) {
+                    workerProxyPoolList.parentNode.appendChild(workerProxyPoolReset);
                 }
 
                 // Initial render
