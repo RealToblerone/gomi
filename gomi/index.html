@@ -6147,6 +6147,11 @@
             <button class="ext-puzzle-btn" id="extPuzzleBtn" title="Extensions">
                 <i class="fas fa-puzzle-piece"></i>
             </button>
+            <!-- VPN Toggle (top-right) -->
+            <button class="tool-toggle on" id="vpnToggle" title="VPN: routes site visits through proxy (searches always direct)">
+                <i class="fas fa-shield-alt"></i>
+                <span id="vpnState">VPN</span>
+            </button>
             <button class="tool-btn" id="settingsBtn" title="Settings">
                 <i class="fas fa-gear"></i>
             </button>
@@ -12398,8 +12403,10 @@ window._libcurlReady = true;
             const defaultBookmarks = [];
             let bookmarks = [];
             let blockEnabled = (function () { try { const saved = ls.getItem('gust:block:v1'); return saved !== null ? saved === 'true' : true; } catch { return true; } })();
+            // VPN toggle: ON = proxy website visits, OFF = direct. Searches always direct.
+            let vpnEnabled = (function () { try { const saved = ls.getItem('gust:vpn:v1'); return saved !== null ? saved === 'true' : true; } catch { return true; } })();
             let tabCacheEnabled = true;
-            let panelWidthPersist = true; 
+            let panelWidthPersist = true;
             let wallpaperIdx = 0;
 
             const TAB_CACHE_KEY = "gust:tabs:v1";
@@ -12796,13 +12803,16 @@ window._libcurlReady = true;
                     isErrorPage = !!tab.hasError;
                     updateSecurityChip(tab.url, tab.hasError ? 'error' : undefined);
                     updateBookmarkButton();
-                } else if (WORKER_PROXY_URL) {
-                    // Worker-proxy mode: navigate to worker-proxy URL for this tab's URL
-                    newtab.classList.remove("active");
-                    hideSettingsPage();
-                    frame.style.display = "block";
-                    const proxyUrl = buildWorkerProxyUrl(tab.url);
-                    if (proxyUrl) {
+                } else {
+                    // VPN-aware tab restoration: searches always direct, sites respect VPN toggle
+                    const isSearch = isSearchUrl(tab.url);
+                    const useProxy = !isSearch && vpnEnabled && (WORKER_PROXY_URL || typeof WISP !== 'undefined');
+
+                    if (!useProxy) {
+                        // Direct load (search or VPN off)
+                        newtab.classList.remove("active");
+                        hideSettingsPage();
+                        frame.style.display = "block";
                         const restoreTab = tab;
                         frame.onload = () => {
                             applyMuteToFrame(!!restoreTab.muted);
@@ -12813,16 +12823,38 @@ window._libcurlReady = true;
                         };
                         _blobLoadPending = true;
                         frame.removeAttribute('srcdoc');
-                        frame.src = proxyUrl;
+                        frame.src = tab.url;
+                        isErrorPage = !!tab.hasError;
+                        updateSecurityChip(tab.url, tab.hasError ? 'error' : undefined);
+                        updateBookmarkButton();
+                    } else if (WORKER_PROXY_URL) {
+                        // Worker-proxy mode: navigate to worker-proxy URL for this tab's URL
+                        newtab.classList.remove("active");
+                        hideSettingsPage();
+                        frame.style.display = "block";
+                        const proxyUrl = buildWorkerProxyUrl(tab.url);
+                        if (proxyUrl) {
+                            const restoreTab = tab;
+                            frame.onload = () => {
+                                applyMuteToFrame(!!restoreTab.muted);
+                                if (restoreTab.scrollY) {
+                                    try { frame.contentWindow?.scrollTo(0, restoreTab.scrollY); } catch(e) {}
+                                }
+                                frame.onload = null;
+                            };
+                            _blobLoadPending = true;
+                            frame.removeAttribute('srcdoc');
+                            frame.src = proxyUrl;
+                        } else {
+                            // Fallback: navigate normally (will use WISP)
+                            go(tab.url, false);
+                        }
+                        isErrorPage = !!tab.hasError;
+                        updateSecurityChip(tab.url, tab.hasError ? 'error' : undefined);
+                        updateBookmarkButton();
                     } else {
-                        // Fallback: navigate normally (will use WISP)
                         go(tab.url, false);
                     }
-                    isErrorPage = !!tab.hasError;
-                    updateSecurityChip(tab.url, tab.hasError ? 'error' : undefined);
-                    updateBookmarkButton();
-                } else {
-                    go(tab.url, false);
                 }
             }
 
@@ -15527,6 +15559,34 @@ window._libcurlReady = true;
                     } catch { }
                 }
                 return getSearchBase() + encodeURIComponent(u);
+            }
+
+            // Check if a URL is a search engine results page (should always load direct)
+            function isSearchUrl(u) {
+                try {
+                    const parsed = new URL(u);
+                    const host = parsed.hostname.replace(/^www\./, '');
+                    const searchHosts = [
+                        'search.brave.com',
+                        'duckduckgo.com',
+                        'lite.duckduckgo.com',
+                        'html.duckduckgo.com',
+                        'google.com',
+                        'www.google.com',
+                        'bing.com',
+                        'www.bing.com',
+                        'startpage.com',
+                        'www.startpage.com',
+                        'searx.be',
+                        'search.disroot.org',
+                    ];
+                    if (searchHosts.includes(host)) return true;
+                    // Custom search engines - heuristic check for search-like query params
+                    if (parsed.searchParams.has('q') || parsed.searchParams.has('query') || parsed.searchParams.has('search')) {
+                        return searchHosts.some(h => host.includes(h));
+                    }
+                } catch {}
+                return false;
             }
 
           
@@ -20385,9 +20445,30 @@ _VIEWER_DL_JS +
                     updateTabUrl(url);
                 }
 
+                // VPN Routing Decision (uses global isSearchUrl)
+                // Searches: ALWAYS direct (fastest)
+                // Websites: VPN ON = proxy, VPN OFF = direct
+                const isSearch = isSearchUrl(url);
+                const useProxy = !isSearch && vpnEnabled && (WORKER_PROXY_URL || typeof WISP !== 'undefined');
+
+                // ── Direct load (bypass proxy) ────────────────────────────────────
+                if (!useProxy && activeTabId === initiatorTabId) {
+                    log(`<i class="fas fa-rocket" style="color:var(--ac)"></i>` + url + ` <span style="color:var(--tx3);font-size:11px;font-family:var(--mono)">${isSearch ? 'Search (direct)' : 'Direct (VPN off)'}</span>`, "info");
+                    frame.onload = null;
+                    _blobLoadPending = true;
+                    frame.src = url;
+                    hideOverlay();
+                    if (document.activeElement === urlInput) urlInput.blur();
+                    setStatus("active", isSearch ? "Loading search..." : "Loading directly...");
+                    tabAbortControllers.delete(initiatorTabId);
+                    const okTab = tabs.find(t => t.id === initiatorTabId);
+                    if (okTab) okTab.hasError = false;
+                    renderTabs();
+                    return;
+                }
+
                 // ── Worker-proxy mode: navigate directly to worker-proxy URL ─────
-                // When WORKER_PROXY_URL is configured, skip WISP fetch + blob URL
-                // and let the Cloudflare Worker handle all proxying/rewriting.
+                // When WORKER_PROXY_URL is configured and VPN is ON, use worker proxy.
                 if (WORKER_PROXY_URL && activeTabId === initiatorTabId) {
                     const proxyUrl = buildWorkerProxyUrl(url);
                     if (proxyUrl) {
@@ -22079,6 +22160,35 @@ _VIEWER_DL_JS +
                     showAdblockPopup();
                 }
             };
+
+            // VPN Toggle handler
+            const vpnToggle = $("vpnToggle");
+            const vpnState = $("vpnState");
+            function updateVPNUI() {
+                if (!vpnToggle || !vpnState) return;
+                vpnToggle.classList.toggle("on", vpnEnabled);
+                vpnState.textContent = vpnEnabled ? "VPN" : "VPN";
+                vpnToggle.title = vpnEnabled
+                    ? "VPN ON: site visits routed through proxy (searches always direct)"
+                    : "VPN OFF: site visits load directly (searches always direct)";
+            }
+            if (vpnToggle) {
+                vpnToggle.onclick = (e) => {
+                    e.stopPropagation();
+                    vpnEnabled = !vpnEnabled;
+                    try { ls.setItem('gust:vpn:v1', vpnEnabled.toString()); } catch {}
+                    updateVPNUI();
+                    // If currently on a proxied site and VPN turned off, reload directly
+                    if (!vpnEnabled && pageUrl && !pageUrl.startsWith('gust://') && pageUrl !== HOME_INTERNAL) {
+                        go(pageUrl, false);
+                    }
+                    // If VPN turned on and on a direct site, reload through proxy
+                    if (vpnEnabled && pageUrl && !pageUrl.startsWith('gust://') && pageUrl !== HOME_INTERNAL) {
+                        go(pageUrl, false);
+                    }
+                };
+            }
+            updateVPNUI();
 
             updateAdblockUI();
 
