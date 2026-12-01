@@ -6258,7 +6258,7 @@
                         </div>
                         <div class="nt-search">
                             <div class="nt-search-engine" id="ntEngine">
-                                <span id="ntEngineLabel">Brave</span>
+                                <span id="ntEngineLabel">Google</span>
                                 <i class="fas fa-chevron-down"></i>
                                 <div class="nt-engine-dropdown" id="ntEngineDropdown">
                                     <button data-engine="brave">Brave</button>
@@ -11695,7 +11695,7 @@ window._libcurlReady = true;
             let hist = [];
             let histIdx = -1;
             let navId = 0; 
-            let selectedEngine = (function () { try { return ls.getItem('gust:engine:v1') || 'ddg'; } catch { return 'ddg'; } })();
+            let selectedEngine = (function () { try { return ls.getItem('gust:engine:v1') || 'google'; } catch { return 'google'; } })();
 
             let totalRequests = 0;
             let pendingRequests = 0;
@@ -20454,7 +20454,41 @@ _VIEWER_DL_JS +
                 // ── Direct load (bypass proxy) ────────────────────────────────────
                 if (!useProxy && activeTabId === initiatorTabId) {
                     log(`<i class="fas fa-rocket" style="color:var(--ac)"></i>` + url + ` <span style="color:var(--tx3);font-size:11px;font-family:var(--mono)">${isSearch ? 'Search (direct)' : 'Direct (VPN off)'}</span>`, "info");
-                    frame.onload = null;
+                    frame.onload = () => {
+                        try {
+                            // Inject click interception for direct loads so links navigate inside GUST
+                            const script = frame.contentWindow?.document?.createElement('script');
+                            if (script) {
+                                script.textContent = `(function(){
+                                    if (window.__gustClickInterceptor) return;
+                                    window.__gustClickInterceptor = true;
+                                    const parent = window.top;
+                                    function resolve(href) {
+                                        try { return new URL(href, document.baseURI).href; } catch { return href; }
+                                    }
+                                    document.addEventListener('click', e => {
+                                        const a = e.target?.closest?.('a, area');
+                                        if (!a) return;
+                                        const href = a.getAttribute('href');
+                                        if (!href || /^(javascript:|#|mailto:|tel:|data:|blob:)/i.test(href)) return;
+                                        if (href.startsWith('#')) return;
+                                        e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+                                        parent.postMessage({ t: 'n', u: resolve(href) }, '*');
+                                    }, true);
+                                    document.addEventListener('auxclick', e => {
+                                        if (e.button !== 1) return;
+                                        const a = e.target?.closest?.('a, area');
+                                        if (!a) return;
+                                        const href = a.getAttribute('href');
+                                        if (!href || /^(javascript:|#|mailto:|tel:|data:|blob:)/i.test(href)) return;
+                                        e.preventDefault(); e.stopPropagation();
+                                        parent.postMessage({ t: 'n', u: resolve(href) }, '*');
+                                    }, true);
+                                })();`;
+                                frame.contentWindow.document.documentElement.appendChild(script);
+                            }
+                        } catch (e) {}
+                    };
                     _blobLoadPending = true;
                     frame.src = url;
                     hideOverlay();
