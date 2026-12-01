@@ -1,7 +1,0 @@
-{
-  "mirrors": [
-    {"url": "https://gomi.pages.dev", "label": "GitHub Pages", "healthy": true},
-    {"url": "https://gomi.netlify.app", "label": "Netlify", "healthy": true},
-    {"url": "https://gomi.vercel.app", "label": "Vercel", "healthy": true}
-  ]
-}

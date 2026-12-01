@@ -10,41 +10,39 @@ permissions:
   pages: write
   id-token: write
 
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Prepare deployment artifact
+        run: |
+          # Copy gomi/index.html to root for GitHub Pages
+          cp gomi/index.html index.html
+          # Also copy any static assets if needed
+          # cp -r gomi/public/* . 2>/dev/null || true
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
         with:
-          node-version: 20
-      - run: npm install -g pnpm@9
-      - run: pnpm install
-      - run: pnpm --filter @gomi/web build
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: web/dist
+          path: '.'
 
   deploy:
-    needs: build
-    runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
     steps:
-      - id: deployment
+      - name: Deploy to GitHub Pages
+        id: deployment
         uses: actions/deploy-pages@v4
-      - name: Update mirrors.json
-        run: |
-          echo '{"mirrors":[{"url":"${{ steps.deployment.outputs.page_url }}","label":"GitHub Pages","healthy":true}]}' > mirrors.json
-      - name: Push mirrors to Gist
-        uses: actions/github-script@v7
-        with:
-          script: |
-            const fs = require('fs')
-            const content = fs.readFileSync('mirrors.json', 'utf8')
-            await github.rest.gists.create({
-              public: true,
-              files: { 'mirrors.json': { content } },
-              description: 'Gomi mirror list'
-            })
