@@ -26,6 +26,9 @@ jobs:
 
       - name: Prepare deployment artifact
         run: |
+          # Debug: show structure
+          ls -la
+          ls -la gomi/
           # Copy gomi/index.html to root for GitHub Pages
           cp gomi/index.html index.html
           # Also copy any static assets if needed
